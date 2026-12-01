@@ -115,7 +115,21 @@ int TileMap::at(int col, int row) const {
 
 // Checks if cell at (col, row) is a wall. Precondition: indices in range.
 bool TileMap::isWall(int col, int row) const {
+    if (col < 0 || col >= m_width || row < 0 || row >= m_height) return true;
     return m_cells[row * m_width + col] == WALL_TILE;
+}
+
+// Checks if cell at (col, row) is mud.
+bool TileMap::isMud(int col, int row) const {
+    if (col < 0 || col >= m_width || row < 0 || row >= m_height) return false;
+    return m_cells[row * m_width + col] == MUD_TILE;
+}
+
+// Sets a cell's tile value.
+void TileMap::set(int col, int row, int tileValue) {
+    if (col >= 0 && col < m_width && row >= 0 && row < m_height) {
+        m_cells[row * m_width + col] = tileValue;
+    }
 }
 
 // Returns pointer to raw contiguous cell buffer.

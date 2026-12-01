@@ -57,6 +57,12 @@ public:
     /// True if the cell holds WALL_TILE. @pre in-range indices.
     [[nodiscard]] bool isWall(int col, int row) const;
 
+    /// True if the cell holds MUD_TILE. @pre in-range indices.
+    [[nodiscard]] bool isMud(int col, int row) const;
+
+    /// Sets a cell's tile value.
+    void set(int col, int row, int tileValue);
+
     /// Row-major pointer to the raw matrix (size width*height).
     [[nodiscard]] const int* data() const noexcept;
 

@@ -52,7 +52,8 @@ std::vector<Vector2D> PathFind::findPath(const Vector2D& startWorld,
         return col >= 0 && col < m_width && row >= 0 && row < m_height;
     };
     const auto isWalkable = [this](int col, int row) {
-        return m_grid[row * m_width + col] == EMPTY_TILE;
+        int tile = m_grid[row * m_width + col];
+        return tile == EMPTY_TILE || tile == MUD_TILE;
     };
     const auto flatIndex = [this](int col, int row) {
         return row * m_width + col;
