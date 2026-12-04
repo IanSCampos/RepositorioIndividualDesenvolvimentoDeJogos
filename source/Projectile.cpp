@@ -36,8 +36,8 @@ void Projectile::update(float dt, const TileMap& map) {
 void Projectile::draw(sf::RenderTarget& target) const {
     if (!active) return;
     sf::CircleShape circle(collision.halfExtents.x);
-    circle.setOrigin(collision.halfExtents.x, collision.halfExtents.y);
-    circle.setPosition(body.position.x, body.position.y);
+    circle.setOrigin({collision.halfExtents.x, collision.halfExtents.y});
+    circle.setPosition({body.position.x, body.position.y});
     if (fromPlayer) {
         circle.setFillColor(sf::Color(80, 220, 255));
         circle.setOutlineColor(sf::Color::White);

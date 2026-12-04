@@ -7,10 +7,6 @@
 #include "TileMap.hpp"
 #include "Projectile.hpp"
 
-/**
- * @file NPC.hpp
- * @brief NPC entity: Common Enemy (3 HP), BossGuard (3 HP), Boss (10 HP), or Power-Ups.
- */
 enum class NPCType {
     Common,
     BossGuard,
@@ -20,7 +16,6 @@ enum class NPCType {
 };
 
 struct NPC : public Entity {
-    sf::Sprite sprite;
     NPCType type{NPCType::Common};
     int health{1};
     int maxHealth{1};
@@ -31,11 +26,10 @@ struct NPC : public Entity {
     Vector2D facing{0.0f, 1.0f};
     float hitFlashTimer{0.0f};
     float animTimer{0.0f};
-    float guardAngle{0.0f};     ///< Current orbit angle around the Boss (for BossGuard)
+    float guardAngle{0.0f};
 
     NPC(NPCType npcType = NPCType::Common, Vector2D pos = {0.0f, 0.0f}, float initialAngle = 0.0f);
 
-    /// AI or Animation update; bossPos is used by BossGuard to stay around the Boss.
     void update(float dt,
                 const Vector2D& playerPos,
                 const TileMap& map,
@@ -43,7 +37,6 @@ struct NPC : public Entity {
                 const Vector2D* bossPos = nullptr);
 
     void takeDamage(int amount = 1);
-
     void draw(sf::RenderTarget& target) const;
 };
 

@@ -62,7 +62,7 @@ sf::VertexArray buildVertices(const TileMap& tileMap) {
     const int W = tileMap.width();
     const int H = tileMap.height();
 
-    sf::VertexArray va(sf::Triangles, static_cast<std::size_t>(W * H * 6));
+    sf::VertexArray va(sf::PrimitiveType::Triangles, static_cast<std::size_t>(W * H * 6));
 
     std::size_t idx = 0;
     for (int row = 0; row < H; ++row) {
@@ -81,12 +81,12 @@ sf::VertexArray buildVertices(const TileMap& tileMap) {
             const float x1 = static_cast<float>(col + 1) * TILE_PX;
             const float y1 = static_cast<float>(row + 1) * TILE_PX;
 
-            va[idx++] = sf::Vertex(sf::Vector2f(x0, y0), color);
-            va[idx++] = sf::Vertex(sf::Vector2f(x1, y0), color);
-            va[idx++] = sf::Vertex(sf::Vector2f(x0, y1), color);
-            va[idx++] = sf::Vertex(sf::Vector2f(x1, y0), color);
-            va[idx++] = sf::Vertex(sf::Vector2f(x1, y1), color);
-            va[idx++] = sf::Vertex(sf::Vector2f(x0, y1), color);
+            va[idx++] = sf::Vertex{sf::Vector2f(x0, y0), color};
+            va[idx++] = sf::Vertex{sf::Vector2f(x1, y0), color};
+            va[idx++] = sf::Vertex{sf::Vector2f(x0, y1), color};
+            va[idx++] = sf::Vertex{sf::Vector2f(x1, y0), color};
+            va[idx++] = sf::Vertex{sf::Vector2f(x1, y1), color};
+            va[idx++] = sf::Vertex{sf::Vector2f(x0, y1), color};
         }
     }
     return va;
@@ -109,23 +109,22 @@ sf::Texture buildSkullTexture() {
         "....OOOOO...."
     };
 
-    sf::Image img;
-    img.create(13, 13, sf::Color::Transparent);
-    for (int y = 0; y < 13; ++y) {
-        for (int x = 0; x < 13; ++x) {
+    sf::Image img({13u, 13u}, sf::Color::Transparent);
+    for (unsigned y = 0; y < 13; ++y) {
+        for (unsigned x = 0; x < 13; ++x) {
             char ch = pattern[y][x];
             if (ch == 'O') {
-                img.setPixel(x, y, sf::Color(15, 10, 15, 255));
+                img.setPixel({x, y}, sf::Color(15, 10, 15, 255));
             } else if (ch == 'X') {
-                img.setPixel(x, y, sf::Color(245, 240, 225, 255));
+                img.setPixel({x, y}, sf::Color(245, 240, 225, 255));
             } else if (ch == 'E') {
-                img.setPixel(x, y, sf::Color(210, 25, 45, 255));
+                img.setPixel({x, y}, sf::Color(210, 25, 45, 255));
             }
         }
     }
 
     sf::Texture tex;
-    tex.loadFromImage(img);
+    (void)tex.loadFromImage(img);
     tex.setSmooth(false);
     return tex;
 }
@@ -133,38 +132,38 @@ sf::Texture buildSkullTexture() {
 void Minimap::init(const TileMap& tileMap, const Vector2D& playerPos) {
     m_width = tileMap.width();
     m_height = tileMap.height();
-    const int pxW = m_width * SCALE;
-    const int pxH = m_height * SCALE;
+    const unsigned pxW = static_cast<unsigned>(m_width * SCALE);
+    const unsigned pxH = static_cast<unsigned>(m_height * SCALE);
 
-    m_clearImg.create(m_width, m_height, sf::Color(25, 18, 20));
+    m_clearImg.resize({static_cast<unsigned>(m_width), static_cast<unsigned>(m_height)}, sf::Color(25, 18, 20));
     for (int r = 0; r < m_height; ++r) {
         for (int c = 0; c < m_width; ++c) {
+            sf::Vector2u pos{static_cast<unsigned>(c), static_cast<unsigned>(r)};
             if (tileMap.isWall(c, r)) {
-                m_clearImg.setPixel(c, r, sf::Color(25, 18, 20));
+                m_clearImg.setPixel(pos, sf::Color(25, 18, 20));
             } else if (tileMap.isMud(c, r)) {
-                m_clearImg.setPixel(c, r, sf::Color(82, 52, 26));
+                m_clearImg.setPixel(pos, sf::Color(82, 52, 26));
             } else {
-                m_clearImg.setPixel(c, r, sf::Color(165, 145, 112));
+                m_clearImg.setPixel(pos, sf::Color(165, 145, 112));
             }
         }
     }
 
-    // Áreas inexploradas ficam totalmente ocultas até o jogador passar por perto
-    m_displayImg.create(pxW, pxH, sf::Color(10, 10, 15));
+    m_displayImg.resize({pxW, pxH}, sf::Color(10, 10, 15));
 
     m_explored.assign(m_width * m_height, false);
-    m_texture.create(pxW, pxH);
+    (void)m_texture.resize({pxW, pxH});
     m_texture.setSmooth(false);
     m_texture.update(m_displayImg);
 
-    m_sprite.setTexture(m_texture, true);
-    m_sprite.setPosition(20.0f, 720.0f - static_cast<float>(pxH) - 20.0f);
+    m_sprite.emplace(m_texture);
+    m_sprite->setPosition({20.0f, 720.0f - static_cast<float>(pxH) - 20.0f});
 
     if (!m_skullReady) {
         m_skullTexture = buildSkullTexture();
-        m_skullSprite.setTexture(m_skullTexture);
-        m_skullSprite.setOrigin(6.5f, 6.5f);
-        m_skullSprite.setScale(1.25f, 1.25f);
+        m_skullSprite.emplace(m_skullTexture);
+        m_skullSprite->setOrigin({6.5f, 6.5f});
+        m_skullSprite->setScale({1.25f, 1.25f});
         m_skullReady = true;
     }
 
@@ -189,10 +188,13 @@ void Minimap::revealAround(const Vector2D& worldPos) {
             float dr = static_cast<float>(r - pRow);
             if (dc * dc + dr * dr <= radSq && !m_explored[r * m_width + c]) {
                 m_explored[r * m_width + c] = true;
-                sf::Color crisp = m_clearImg.getPixel(c, r);
+                sf::Color crisp = m_clearImg.getPixel({static_cast<unsigned>(c), static_cast<unsigned>(r)});
                 for (int dy = 0; dy < SCALE; ++dy) {
                     for (int dx = 0; dx < SCALE; ++dx) {
-                        m_displayImg.setPixel(c * SCALE + dx, r * SCALE + dy, crisp);
+                        m_displayImg.setPixel(
+                            {static_cast<unsigned>(c * SCALE + dx), static_cast<unsigned>(r * SCALE + dy)},
+                            crisp
+                        );
                     }
                 }
                 changed = true;
@@ -214,24 +216,23 @@ void Minimap::draw(sf::RenderTarget& target,
     const float miniX = 20.0f;
     const float miniY = 720.0f - miniH - 20.0f;
 
-    // Moldura e fundo
     sf::RectangleShape miniBorder(sf::Vector2f(miniW + 6.0f, miniH + 6.0f));
-    miniBorder.setPosition(miniX - 3.0f, miniY - 3.0f);
+    miniBorder.setPosition({miniX - 3.0f, miniY - 3.0f});
     miniBorder.setFillColor(sf::Color(10, 10, 15, 230));
     miniBorder.setOutlineColor(sf::Color(190, 150, 80));
     miniBorder.setOutlineThickness(2.0f);
     target.draw(miniBorder);
 
-    // Tiles do minimapa
-    target.draw(m_sprite);
+    if (m_sprite) {
+        target.draw(*m_sprite);
+    }
 
     if (font) {
-        sf::Text mapLabel;
-        mapLabel.setFont(*font);
+        sf::Text mapLabel(*font);
         mapLabel.setCharacterSize(12);
         mapLabel.setFillColor(sf::Color(220, 200, 160));
         mapLabel.setString("MAPA DA DUNGEON");
-        mapLabel.setPosition(miniX, miniY - 17.0f);
+        mapLabel.setPosition({miniX, miniY - 17.0f});
         target.draw(mapLabel);
     }
 
@@ -244,21 +245,21 @@ void Minimap::draw(sf::RenderTarget& target,
         );
     };
 
-    // Caveira na localização do Boss (único marcador externo visível)
-    for (const auto& npc : npcs) {
-        if (npc.active && npc.type == NPCType::Boss) {
-            sf::Sprite skull = m_skullSprite;
-            skull.setPosition(toMini(npc.body.position.x, npc.body.position.y));
-            target.draw(skull);
-            break;
+    if (m_skullSprite) {
+        for (const auto& npc : npcs) {
+            if (npc.active && npc.type == NPCType::Boss) {
+                sf::Sprite skull = *m_skullSprite;
+                skull.setPosition(toMini(npc.body.position.x, npc.body.position.y));
+                target.draw(skull);
+                break;
+            }
         }
     }
 
-    // Marcador do jogador e direção da mira
     if (player.active) {
         sf::Vector2f pPos = toMini(player.body.position.x, player.body.position.y);
         sf::CircleShape pDot(3.5f);
-        pDot.setOrigin(3.5f, 3.5f);
+        pDot.setOrigin({3.5f, 3.5f});
         pDot.setPosition(pPos);
         pDot.setFillColor(sf::Color(60, 200, 255));
         pDot.setOutlineColor(sf::Color::White);
@@ -266,10 +267,10 @@ void Minimap::draw(sf::RenderTarget& target,
         target.draw(pDot);
 
         sf::Vertex dirLine[] = {
-            sf::Vertex(pPos, sf::Color::White),
-            sf::Vertex(pPos + sf::Vector2f(player.facing.x * 6.0f, player.facing.y * 6.0f), sf::Color::Yellow)
+            sf::Vertex{pPos, sf::Color::White},
+            sf::Vertex{pPos + sf::Vector2f(player.facing.x * 6.0f, player.facing.y * 6.0f), sf::Color::Yellow}
         };
-        target.draw(dirLine, 2, sf::Lines);
+        target.draw(dirLine, 2, sf::PrimitiveType::Lines);
     }
 }
 

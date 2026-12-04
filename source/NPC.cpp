@@ -4,7 +4,7 @@
 
 namespace {
 constexpr float GUARD_ORBIT_RADIUS = 90.0f;
-constexpr float GUARD_ORBIT_SPEED  = 0.85f; // radians/sec
+constexpr float GUARD_ORBIT_SPEED  = 0.85f;
 
 void drawSegmentedHealthBar(sf::RenderTarget& target,
                             const Vector2D& pos,
@@ -18,7 +18,7 @@ void drawSegmentedHealthBar(sf::RenderTarget& target,
     const float barY = pos.y - radius - 16.0f;
 
     sf::RectangleShape bg(sf::Vector2f(barW, barH));
-    bg.setPosition(barX, barY);
+    bg.setPosition({barX, barY});
     bg.setFillColor(sf::Color(40, 40, 40, 220));
     bg.setOutlineColor(sf::Color::Black);
     bg.setOutlineThickness(1.0f);
@@ -26,13 +26,13 @@ void drawSegmentedHealthBar(sf::RenderTarget& target,
 
     float fillRatio = static_cast<float>(health) / static_cast<float>(maxHealth);
     sf::RectangleShape fill(sf::Vector2f(barW * fillRatio, barH));
-    fill.setPosition(barX, barY);
+    fill.setPosition({barX, barY});
     fill.setFillColor(fillColor);
     target.draw(fill);
 
     for (int i = 1; i < maxHealth; ++i) {
         sf::RectangleShape sep(sf::Vector2f(1.0f, barH));
-        sep.setPosition(barX + i * (barW / maxHealth), barY);
+        sep.setPosition({barX + i * (barW / maxHealth), barY});
         sep.setFillColor(sf::Color::Black);
         target.draw(sep);
     }
@@ -120,7 +120,6 @@ void NPC::update(float dt,
     float dist = toPlayer.length();
 
     if (type == NPCType::BossGuard && bossPos != nullptr) {
-        // Orbit around the Boss
         guardAngle += GUARD_ORBIT_SPEED * dt;
         Vector2D orbitSlot(
             bossPos->x + std::cos(guardAngle) * GUARD_ORBIT_RADIUS,
@@ -141,7 +140,7 @@ void NPC::update(float dt,
             if (shootTimer >= shootInterval) {
                 shootTimer = 0.0f;
                 Vector2D spawnPos = body.position + facing * (collision.halfExtents.x + 8.0f);
-                projectiles.emplace_back(spawnPos, facing, /*playerOwned=*/false, 420.0f);
+                projectiles.emplace_back(spawnPos, facing, false, 420.0f);
             }
         }
     } else if (dist < detectionRadius && dist > 1.0f) {
@@ -158,7 +157,7 @@ void NPC::update(float dt,
         if (shootTimer >= shootInterval) {
             shootTimer = 0.0f;
             Vector2D spawnPos = body.position + facing * (collision.halfExtents.x + 8.0f);
-            projectiles.emplace_back(spawnPos, facing, /*playerOwned=*/false, 420.0f);
+            projectiles.emplace_back(spawnPos, facing, false, 420.0f);
         }
     } else {
         body.velocity = Vector2D(0.0f, 0.0f);
@@ -172,33 +171,32 @@ void NPC::draw(sf::RenderTarget& target) const {
 
     const float radius = collision.halfExtents.x;
 
-    // --- Render Power-Ups ---
     if (type == NPCType::ExtraLife) {
         float pulse = std::sin(animTimer) * 2.5f;
 
         sf::CircleShape glow(radius + 3.0f + pulse);
-        glow.setOrigin(radius + 3.0f + pulse, radius + 3.0f + pulse);
-        glow.setPosition(body.position.x, body.position.y);
+        glow.setOrigin({radius + 3.0f + pulse, radius + 3.0f + pulse});
+        glow.setPosition({body.position.x, body.position.y});
         glow.setFillColor(sf::Color(50, 220, 100, 70));
         target.draw(glow);
 
         sf::CircleShape badge(radius);
-        badge.setOrigin(radius, radius);
-        badge.setPosition(body.position.x, body.position.y);
+        badge.setOrigin({radius, radius});
+        badge.setPosition({body.position.x, body.position.y});
         badge.setFillColor(sf::Color(30, 200, 90));
         badge.setOutlineColor(sf::Color::White);
         badge.setOutlineThickness(2.0f);
         target.draw(badge);
 
         sf::RectangleShape hBar(sf::Vector2f(14.0f, 4.0f));
-        hBar.setOrigin(7.0f, 2.0f);
-        hBar.setPosition(body.position.x, body.position.y);
+        hBar.setOrigin({7.0f, 2.0f});
+        hBar.setPosition({body.position.x, body.position.y});
         hBar.setFillColor(sf::Color::White);
         target.draw(hBar);
 
         sf::RectangleShape vBar(sf::Vector2f(4.0f, 14.0f));
-        vBar.setOrigin(2.0f, 7.0f);
-        vBar.setPosition(body.position.x, body.position.y);
+        vBar.setOrigin({2.0f, 7.0f});
+        vBar.setPosition({body.position.x, body.position.y});
         vBar.setFillColor(sf::Color::White);
         target.draw(vBar);
         return;
@@ -208,37 +206,36 @@ void NPC::draw(sf::RenderTarget& target) const {
         float pulse = std::sin(animTimer) * 2.5f;
 
         sf::CircleShape glow(radius + 3.0f + pulse);
-        glow.setOrigin(radius + 3.0f + pulse, radius + 3.0f + pulse);
-        glow.setPosition(body.position.x, body.position.y);
+        glow.setOrigin({radius + 3.0f + pulse, radius + 3.0f + pulse});
+        glow.setPosition({body.position.x, body.position.y});
         glow.setFillColor(sf::Color(255, 215, 0, 70));
         target.draw(glow);
 
         sf::CircleShape badge(radius);
-        badge.setOrigin(radius, radius);
-        badge.setPosition(body.position.x, body.position.y);
+        badge.setOrigin({radius, radius});
+        badge.setPosition({body.position.x, body.position.y});
         badge.setFillColor(sf::Color(245, 180, 20));
         badge.setOutlineColor(sf::Color::White);
         badge.setOutlineThickness(2.0f);
         target.draw(badge);
 
         sf::RectangleShape bar1(sf::Vector2f(3.5f, 14.0f));
-        bar1.setOrigin(1.75f, 7.0f);
-        bar1.setPosition(body.position.x - 4.0f, body.position.y);
+        bar1.setOrigin({1.75f, 7.0f});
+        bar1.setPosition({body.position.x - 4.0f, body.position.y});
         bar1.setFillColor(sf::Color(20, 30, 60));
         target.draw(bar1);
 
         sf::RectangleShape bar2(sf::Vector2f(3.5f, 14.0f));
-        bar2.setOrigin(1.75f, 7.0f);
-        bar2.setPosition(body.position.x + 4.0f, body.position.y);
+        bar2.setOrigin({1.75f, 7.0f});
+        bar2.setPosition({body.position.x + 4.0f, body.position.y});
         bar2.setFillColor(sf::Color(20, 30, 60));
         target.draw(bar2);
         return;
     }
 
-    // --- Render Hostile Enemies (Boss / BossGuard / Common) ---
     sf::CircleShape bodyShape(radius);
-    bodyShape.setOrigin(radius, radius);
-    bodyShape.setPosition(body.position.x, body.position.y);
+    bodyShape.setOrigin({radius, radius});
+    bodyShape.setPosition({body.position.x, body.position.y});
 
     if (hitFlashTimer > 0.0f) {
         bodyShape.setFillColor(sf::Color::White);
@@ -258,13 +255,13 @@ void NPC::draw(sf::RenderTarget& target) const {
 
     const float barrelLen = radius + (type == NPCType::Boss ? 12.0f : 8.0f);
     sf::Vertex gun[] = {
-        sf::Vertex(sf::Vector2f(body.position.x, body.position.y), sf::Color::Black),
-        sf::Vertex(
+        sf::Vertex{sf::Vector2f(body.position.x, body.position.y), sf::Color::Black},
+        sf::Vertex{
             sf::Vector2f(body.position.x + facing.x * barrelLen, body.position.y + facing.y * barrelLen),
             type == NPCType::Boss ? sf::Color(255, 215, 0) : sf::Color::Red
-        )
+        }
     };
-    target.draw(gun, 2, sf::Lines);
+    target.draw(gun, 2, sf::PrimitiveType::Lines);
 
     if (type == NPCType::Boss) {
         drawSegmentedHealthBar(target, body.position, radius, health, maxHealth, 64.0f, sf::Color(255, 30, 70));

@@ -90,7 +90,6 @@ bool resolveEntityCollision(Entity& a, Entity& b, bool bIsImmovable) noexcept {
 
     if (overlapX <= 0.0f || overlapY <= 0.0f) return false;
 
-    // Resolve along the axis with smallest penetration
     if (overlapX < overlapY) {
         float signX = (dx >= 0.0f) ? 1.0f : -1.0f;
         if (bIsImmovable) {
@@ -131,7 +130,7 @@ void drawDebugAABB(sf::RenderTarget& target, const AABB& box, sf::Color color) {
     float height = box.max.y - box.min.y;
 
     sf::RectangleShape rect(sf::Vector2f(width, height));
-    rect.setPosition(box.min.x, box.min.y);
+    rect.setPosition({box.min.x, box.min.y});
     rect.setFillColor(sf::Color::Transparent);
     rect.setOutlineColor(color);
     rect.setOutlineThickness(1.5f);
