@@ -4,7 +4,7 @@
 
 namespace {
 constexpr float GUARD_ORBIT_RADIUS = 90.0f;
-constexpr float GUARD_ORBIT_SPEED  = 0.85f;
+constexpr float GUARD_ORBIT_SPEED  = 0.85f; // radians/sec
 
 void drawSegmentedHealthBar(sf::RenderTarget& target,
                             const Vector2D& pos,
@@ -120,6 +120,7 @@ void NPC::update(float dt,
     float dist = toPlayer.length();
 
     if (type == NPCType::BossGuard && bossPos != nullptr) {
+        // Orbit around the Boss
         guardAngle += GUARD_ORBIT_SPEED * dt;
         Vector2D orbitSlot(
             bossPos->x + std::cos(guardAngle) * GUARD_ORBIT_RADIUS,
@@ -140,7 +141,7 @@ void NPC::update(float dt,
             if (shootTimer >= shootInterval) {
                 shootTimer = 0.0f;
                 Vector2D spawnPos = body.position + facing * (collision.halfExtents.x + 8.0f);
-                projectiles.emplace_back(spawnPos, facing, false, 420.0f);
+                projectiles.emplace_back(spawnPos, facing, /*playerOwned=*/false, 420.0f);
             }
         }
     } else if (dist < detectionRadius && dist > 1.0f) {
@@ -157,7 +158,7 @@ void NPC::update(float dt,
         if (shootTimer >= shootInterval) {
             shootTimer = 0.0f;
             Vector2D spawnPos = body.position + facing * (collision.halfExtents.x + 8.0f);
-            projectiles.emplace_back(spawnPos, facing, false, 420.0f);
+            projectiles.emplace_back(spawnPos, facing, /*playerOwned=*/false, 420.0f);
         }
     } else {
         body.velocity = Vector2D(0.0f, 0.0f);
@@ -171,6 +172,7 @@ void NPC::draw(sf::RenderTarget& target) const {
 
     const float radius = collision.halfExtents.x;
 
+    // --- Render Power-Ups ---
     if (type == NPCType::ExtraLife) {
         float pulse = std::sin(animTimer) * 2.5f;
 
@@ -233,6 +235,7 @@ void NPC::draw(sf::RenderTarget& target) const {
         return;
     }
 
+    // --- Render Hostile Enemies (Boss / BossGuard / Common) ---
     sf::CircleShape bodyShape(radius);
     bodyShape.setOrigin({radius, radius});
     bodyShape.setPosition({body.position.x, body.position.y});

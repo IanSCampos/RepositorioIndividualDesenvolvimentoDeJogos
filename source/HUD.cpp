@@ -31,10 +31,12 @@ void HUD::draw(sf::RenderTarget& target,
                const Player& player,
                int score,
                bool bossAlive) const {
+    // Barra superior
     sf::RectangleShape hudBar(sf::Vector2f(1280.0f, 48.0f));
     hudBar.setFillColor(sf::Color(15, 15, 20, 210));
     target.draw(hudBar);
 
+    // Blocos de vida do jogador
     for (int i = 0; i < player.maxHealth; ++i) {
         sf::RectangleShape hpBlock(sf::Vector2f(22.0f, 18.0f));
         hpBlock.setPosition({18.0f + i * 28.0f, 14.0f});
@@ -50,10 +52,12 @@ void HUD::draw(sf::RenderTarget& target,
     txt.setCharacterSize(18);
     txt.setFillColor(sf::Color::White);
 
+    // Pontuação
     txt.setString("PONTOS: " + std::to_string(score));
     txt.setPosition({180.0f, 12.0f});
     target.draw(txt);
 
+    // Tiro Duplo ativo
     if (player.hasDoubleShot) {
         txt.setFillColor(sf::Color(255, 220, 40));
         txt.setString("[ TIRO DUPLO ATIVO ]");
@@ -61,6 +65,7 @@ void HUD::draw(sf::RenderTarget& target,
         target.draw(txt);
     }
 
+    // Terreno de Lama
     if (player.inMud) {
         txt.setFillColor(sf::Color(255, 170, 50));
         txt.setString("[ LAMA (-60% VELOCIDADE) ]");
@@ -68,6 +73,7 @@ void HUD::draw(sf::RenderTarget& target,
         target.draw(txt);
     }
 
+    // Notificação de coleta de Power-up
     if (m_msgTimer > 0.0f) {
         sf::Text notif(m_font);
         notif.setCharacterSize(22);
@@ -79,12 +85,14 @@ void HUD::draw(sf::RenderTarget& target,
         target.draw(notif);
     }
 
+    // Controles rápidos
     txt.setFillColor(sf::Color(180, 180, 180));
     txt.setCharacterSize(14);
     txt.setString("[WASD] Mover  [Espaco] Atirar  [R] Reiniciar");
     txt.setPosition({930.0f, 15.0f});
     target.draw(txt);
 
+    // Telas de Fim de Jogo
     if (!player.active) {
         sf::RectangleShape overlay(sf::Vector2f(1280.0f, 720.0f));
         overlay.setFillColor(sf::Color(0, 0, 0, 170));

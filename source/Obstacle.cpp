@@ -21,6 +21,7 @@ void Obstacle::draw(sf::RenderTarget& target) const {
 
     target.draw(box);
 
+    // Inner crate cross reinforcement
     sf::Vertex cross[] = {
         sf::Vertex{sf::Vector2f(b.min.x, b.min.y), sf::Color(80, 45, 20)},
         sf::Vertex{sf::Vector2f(b.max.x, b.max.y), sf::Color(80, 45, 20)},

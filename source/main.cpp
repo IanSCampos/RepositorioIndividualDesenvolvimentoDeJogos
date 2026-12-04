@@ -1,3 +1,15 @@
+/**
+ * @file main.cpp
+ * @brief Entry point: orquestra janela, câmera e loop principal usando MapSystem, WorldSystem e HUD.
+ *
+ * Controles:
+ *   W/A/S/D ou Setas – Move o personagem
+ *   Espaço           – Dispara projétil (ou disparo duplo se coletado)
+ *   +/-              – Zoom in/out da câmera
+ *   R                – Reinicia / Gera nova dungeon com novos inimigos e power-ups
+ *   Escape           – Fecha o jogo
+ */
+
 #include <SFML/Graphics.hpp>
 #include <algorithm>
 #include <chrono>
@@ -56,6 +68,7 @@ int main() {
         const float dt = clock.restart().asSeconds();
         hud.update(dt);
 
+        // ---- Eventos ----
         while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
@@ -98,11 +111,13 @@ int main() {
             }
         }
 
+        // ---- Atualização do Mundo ----
         std::string msg = WorldSystem::updateWorld(
             dt, tileMap, player, npcs, obstacles, projectiles, minimap, score
         );
         hud.showMessage(msg);
 
+        // ---- Câmera segue o jogador ----
         if (player.active) {
             sf::Vector2f targetCenter(player.body.position.x, player.body.position.y);
             sf::Vector2f currentCenter = camera.getCenter();
@@ -110,6 +125,7 @@ int main() {
             camera.setCenter(newCenter);
         }
 
+        // ---- Renderização ----
         window.clear(MapSystem::COLOR_BG);
         window.setView(camera);
         WorldSystem::drawWorld(window, mapVertices, obstacles, npcs, projectiles, player);

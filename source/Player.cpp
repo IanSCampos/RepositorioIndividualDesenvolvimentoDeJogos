@@ -80,21 +80,24 @@ void Player::update(float dt, const TileMap& map, std::vector<Projectile>& proje
         shootCooldown -= dt;
     }
 
+    // Spacebar shooting (Single or Double Shot)
     if (wantShoot && shootCooldown <= 0.0f) {
         shootCooldown = shootInterval;
         Vector2D centerSpawn = body.position + facing * (collision.halfExtents.x + 8.0f);
 
         if (hasDoubleShot) {
+            // Perpendicular vector for parallel twin projectiles
             Vector2D perp(-facing.y, facing.x);
             Vector2D pos1 = centerSpawn + perp * 9.0f;
             Vector2D pos2 = centerSpawn - perp * 9.0f;
-            projectiles.emplace_back(pos1, facing, true, 560.0f);
-            projectiles.emplace_back(pos2, facing, true, 560.0f);
+            projectiles.emplace_back(pos1, facing, /*playerOwned=*/true, 560.0f);
+            projectiles.emplace_back(pos2, facing, /*playerOwned=*/true, 560.0f);
         } else {
-            projectiles.emplace_back(centerSpawn, facing, true, 560.0f);
+            projectiles.emplace_back(centerSpawn, facing, /*playerOwned=*/true, 560.0f);
         }
     }
 
+    // Mud check
     AABB pb = bounds();
     int minCol = static_cast<int>(std::floor(pb.min.x / TILE_SIZE));
     int maxCol = static_cast<int>(std::floor(pb.max.x / TILE_SIZE));
@@ -139,7 +142,7 @@ void Player::draw(sf::RenderTarget& target) const {
     if (hitFlashTimer > 0.0f) {
         circle.setFillColor(sf::Color::White);
     } else if (hasDoubleShot) {
-        circle.setFillColor(sf::Color(50, 200, 255));
+        circle.setFillColor(sf::Color(50, 200, 255)); // Glowing cyan for double shot
     } else if (inMud) {
         circle.setFillColor(sf::Color(45, 130, 190));
     } else {
@@ -150,6 +153,7 @@ void Player::draw(sf::RenderTarget& target) const {
 
     const float barrelLen = radius + 10.0f;
     if (hasDoubleShot) {
+        // Draw twin gun barrels
         Vector2D perp(-facing.y, facing.x);
         Vector2D b1Start = body.position + perp * 6.0f;
         Vector2D b1End = b1Start + facing * barrelLen;

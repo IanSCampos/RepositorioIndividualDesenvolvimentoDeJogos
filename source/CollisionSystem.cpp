@@ -90,6 +90,7 @@ bool resolveEntityCollision(Entity& a, Entity& b, bool bIsImmovable) noexcept {
 
     if (overlapX <= 0.0f || overlapY <= 0.0f) return false;
 
+    // Resolve along the axis with smallest penetration
     if (overlapX < overlapY) {
         float signX = (dx >= 0.0f) ? 1.0f : -1.0f;
         if (bIsImmovable) {

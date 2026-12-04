@@ -149,6 +149,7 @@ void Minimap::init(const TileMap& tileMap, const Vector2D& playerPos) {
         }
     }
 
+    // Áreas inexploradas ficam totalmente ocultas até o jogador passar por perto
     m_displayImg.resize({pxW, pxH}, sf::Color(10, 10, 15));
 
     m_explored.assign(m_width * m_height, false);
@@ -216,6 +217,7 @@ void Minimap::draw(sf::RenderTarget& target,
     const float miniX = 20.0f;
     const float miniY = 720.0f - miniH - 20.0f;
 
+    // Moldura e fundo
     sf::RectangleShape miniBorder(sf::Vector2f(miniW + 6.0f, miniH + 6.0f));
     miniBorder.setPosition({miniX - 3.0f, miniY - 3.0f});
     miniBorder.setFillColor(sf::Color(10, 10, 15, 230));
@@ -223,6 +225,7 @@ void Minimap::draw(sf::RenderTarget& target,
     miniBorder.setOutlineThickness(2.0f);
     target.draw(miniBorder);
 
+    // Tiles do minimapa
     if (m_sprite) {
         target.draw(*m_sprite);
     }
@@ -245,6 +248,7 @@ void Minimap::draw(sf::RenderTarget& target,
         );
     };
 
+    // Caveira na localização do Boss (único marcador externo visível)
     if (m_skullSprite) {
         for (const auto& npc : npcs) {
             if (npc.active && npc.type == NPCType::Boss) {
@@ -256,6 +260,7 @@ void Minimap::draw(sf::RenderTarget& target,
         }
     }
 
+    // Marcador do jogador e direção da mira
     if (player.active) {
         sf::Vector2f pPos = toMini(player.body.position.x, player.body.position.y);
         sf::CircleShape pDot(3.5f);
